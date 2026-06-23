@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>花园·森林绿洲互动体验</title>
+    <style>
+        :root { --bg-color: #0f1a14; --text-color: #e2e8f0; --accent-color: #4ade80; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color); color: var(--text-color);
+            font-family: sans-serif; min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+        }
+        .container {
+            width: 100%; max-width: 450px; text-align: center;
+            background: rgba(255, 255, 255, 0.03); padding: 30px 20px;
+            border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        h1 { font-size: 24px; margin-bottom: 10px; color: #fff; }
+        .subtitle { font-size: 14px; color: #a0aec0; margin-bottom: 30px; }
+        .upload-btn {
+            display: inline-block; background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white; padding: 15px 40px; border-radius: 30px;
+            font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 20px;
+        }
+        #fileInput { display: none; }
+        #loadingBox { display: none; margin-top: 20px; color: var(--accent-color); }
+        #posterWrapper {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 999;
+            flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+        }
+        #finalPoster { max-width: 100%; max-height: 75vh; border-radius: 12px; margin-bottom: 25px; }
+        .close-btn { background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 10px 25px; border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>The Garden</h1>
+        <p class="subtitle">在森林绿洲中，记录此刻</p >
+        <label for="fileInput" class="upload-btn">📷 拍照 / 选择照片</label>
+        <input type="file" id="fileInput" accept="image/*">
+        <div id="loadingBox">✨ 正在生成您的专属艺术海报...</div>
+    </div>
+
+    <div id="posterWrapper">
+        < img id="finalPoster" src="" alt="最终海报">
+        <p style="color: #a0aec0; font-size: 14px; margin-bottom: 15px;">💡 长按图片即可保存到手机</p >
+        <button class="close-btn" onclick="closePoster()">返回</button>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const loadingBox = document.getElementById('loadingBox');
+        const posterWrapper = document.getElementById('posterWrapper');
+        const finalPoster = document.getElementById('finalPoster');
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            loadingBox.style.display = 'block';
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() { generatePoster(img); };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function generatePoster(userImg) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 1080; canvas.height = 1920;
+
+            ctx.fillStyle = "#0f1a14";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const pad = 80;
+            const tw = canvas.width - (pad * 2);
+            const th = 1100;
+            let iw = userImg.width, ih = userImg.height;
+            let sx = 0, sy = 0, sw = iw, sh = ih;
+            if ((iw/ih) > (tw/th)) { sw = ih * (tw/th); sx = (iw - sw) / 2; } 
+            else { sh = iw / (tw/th); sy = (ih - sh) / 2; }
+
+            try {
+                ctx.drawImage(userImg, sx, sy, sw, sh, pad, 220, tw, th);
+
+                ctx.fillStyle = "#FFFFFF";
+                ctx.textAlign = "center";
+                ctx.font = "bold 70px sans-serif";
+                ctx.fillText("The Garden", canvas.width / 2, 1450);
+
+                ctx.fillStyle = "#A0AEC0";
+                ctx.font = "36px sans-serif";
+                ctx.fillText("— 在 沉 浸 式 绿 洲 中，记 录 瞬 间 —", canvas.width / 2, 1540);
+
+                finalPoster.src = canvas.toDataURL('image/jpeg', 0.9);
+                loadingBox.style.display = 'none';
+                posterWrapper.style.display = 'flex';
+            } catch (error) {
+                alert('生成失败，请重新尝试');
+                loadingBox.style.display = 'none';
+            }
+        }
+
+        function closePoster() { posterWrapper.style.display = 'none'; fileInput.value = ''; }
+    </script>
+</body>
+</html>
