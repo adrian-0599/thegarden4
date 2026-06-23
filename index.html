@@ -2,47 +2,25 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>The Garden</title>
-    <style>
-        body { background: #0f1a14; color: #e2e8f0; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-        .container { text-align: center; padding: 20px; }
-        .btn { background: #2e7d32; color: white; padding: 15px 30px; border-radius: 25px; cursor: pointer; display: inline-block; margin-top: 20px; }
-        #canvas { display: none; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Garden Test</title>
 </head>
 <body>
-    <div class="container">
-        <h1>The Garden</h1>
-        <p>点击下方按钮，拍照生成海报</p >
-        <input type="file" id="file" accept="image/*" style="display:none">
-        <label for="file" class="btn">选择照片</label>
-    </div>
-    <canvas id="canvas" width="1080" height="1920"></canvas>
-
+    <h1>The Garden 核心测试</h1>
+    <input type="file" id="file" accept="image/*">
+    <canvas id="canvas" width="500" height="500" style="border:1px solid #000; display:block; margin-top:20px;"></canvas>
     <script>
         document.getElementById('file').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.getElementById('canvas');
-                    const ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#0f1a14';
-                    ctx.fillRect(0, 0, 1080, 1920);
-                    ctx.drawImage(img, 0, 300, 1080, 1080);
-                    ctx.fillStyle = 'white';
-                    ctx.font = '60px sans-serif';
-                    ctx.fillText('The Garden', 400, 1600);
-                    
-                    const data = canvas.toDataURL('image/jpeg');
-                    const newTab = window.open();
-                    newTab.document.write('< img src="' + data + '" style="width:100%">');
-                };
-                img.src = event.target.result;
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = function() {
+                ctx.drawImage(img, 0, 0, 500, 500);
+                ctx.fillStyle = "red";
+                ctx.font = "30px Arial";
+                ctx.fillText("The Garden", 10, 50);
             };
-            reader.readAsDataURL(file);
+            img.src = URL.createObjectURL(e.target.files[0]);
         });
     </script>
 </body>
